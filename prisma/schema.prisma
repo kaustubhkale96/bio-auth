@@ -1,0 +1,57 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Session {
+  id             String       @id @default(cuid())
+  userId         String?
+  hostname       String?
+  startedAt      DateTime
+  endedAt        DateTime?
+  riskScore      Float?
+  classification String?      // "Human" | "Suspicious" | "Bot"
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  events         Event[]
+  features       Feature[]
+  riskFactors    RiskFactor[]
+}
+
+model Event {
+  id        String   @id @default(cuid())
+  sessionId String
+  type      String
+  timestamp DateTime
+  payload   String   // JSON string
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, timestamp])
+}
+
+model Feature {
+  id           String @id @default(cuid())
+  sessionId    String
+  featureName  String
+  featureValue Float
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, featureName])
+}
+
+model RiskFactor {
+  id        String @id @default(cuid())
+  sessionId String
+  name      String
+  weight    Int
+  reason    String
+  evidence  String // JSON string
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+}

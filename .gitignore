@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.local
+*.db
+*.db-journal
+dist/
+.next/
+build/
+coverage/
+.turbo/
+prisma/migrations/
+apps/api/.api-dev*.log
+apps/dashboard/.dashboard-dev*.log
+apps/demo-site/.demo-dev*.log

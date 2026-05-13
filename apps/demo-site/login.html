@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Login — BehaveBio Demo</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, sans-serif; background: #0f0f0f; color: #e5e5e5; display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+    .card { background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 16px; padding: 40px; width: 100%; max-width: 400px; }
+    h1 { font-size: 20px; font-weight: 600; margin-bottom: 28px; }
+    label { display: block; font-size: 12px; color: #6b7280; margin-bottom: 6px; margin-top: 16px; }
+    input { width: 100%; background: #111; border: 1px solid #2a2a2a; color: #e5e5e5; border-radius: 8px; padding: 10px 14px; font-size: 14px; outline: none; }
+    input:focus { border-color: #818cf8; }
+    button { margin-top: 24px; width: 100%; background: #818cf8; color: #0f0f0f; border: none; border-radius: 8px; padding: 12px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    button:hover { background: #6366f1; }
+    .back { display: block; margin-top: 16px; text-align: center; font-size: 12px; color: #6b7280; text-decoration: none; }
+    .back:hover { color: #e5e5e5; }
+    .status { position: fixed; bottom: 16px; right: 16px; background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 8px; padding: 8px 14px; font-size: 11px; font-family: monospace; color: #6b7280; }
+    .status.active { border-color: #818cf8; color: #818cf8; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Sign in</h1>
+    <label for="email">Email address</label>
+    <input id="email" type="email" placeholder="you@example.com" autocomplete="email" />
+    <label for="password">Password</label>
+    <input id="password" type="password" placeholder="••••••••" autocomplete="current-password" />
+    <button type="button" onclick="alert('Demo — no real auth')">Sign in</button>
+    <a class="back" href="/">← Back to demo home</a>
+  </div>
+  <div class="status" id="status">SDK loading…</div>
+  <script type="module" src="/src/sdk-init.ts"></script>
+</body>
+</html>

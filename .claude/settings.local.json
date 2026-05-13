@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(New-Item *)",
+      "Bash(npm --version)",
+      "Bash(npm install *)",
+      "Bash(pnpm install *)",
+      "Bash(pnpm db:push)",
+      "Bash(pnpm --filter @behave-bio/scoring-engine test)",
+      "Bash(grep -v \"^$\")",
+      "Bash(pnpm --filter @behave-bio/sdk test)",
+      "Bash(pnpm --filter @behave-bio/api dev)",
+      "Bash(curl -s http://localhost:3001/healthz)",
+      "Bash(npx tsx *)"
+    ]
+  }
+}

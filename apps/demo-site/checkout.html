@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Checkout — BehaveBio Demo</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, sans-serif; background: #0f0f0f; color: #e5e5e5; padding: 48px 24px; }
+    .container { max-width: 480px; margin: 0 auto; }
+    h1 { font-size: 22px; font-weight: 600; margin-bottom: 32px; }
+    fieldset { border: 1px solid #2a2a2a; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+    legend { font-size: 12px; color: #818cf8; font-weight: 600; padding: 0 8px; font-family: monospace; }
+    label { display: block; font-size: 12px; color: #6b7280; margin-top: 14px; margin-bottom: 5px; }
+    input, select { width: 100%; background: #111; border: 1px solid #2a2a2a; color: #e5e5e5; border-radius: 8px; padding: 9px 12px; font-size: 14px; outline: none; }
+    input:focus, select:focus { border-color: #818cf8; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    button { margin-top: 24px; width: 100%; background: #818cf8; color: #0f0f0f; border: none; border-radius: 8px; padding: 12px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    button:hover { background: #6366f1; }
+    .back { display: block; margin-top: 12px; text-align: center; font-size: 12px; color: #6b7280; text-decoration: none; }
+    .status { position: fixed; bottom: 16px; right: 16px; background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 8px; padding: 8px 14px; font-size: 11px; font-family: monospace; color: #6b7280; }
+    .status.active { border-color: #818cf8; color: #818cf8; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Checkout</h1>
+    <fieldset>
+      <legend>Contact</legend>
+      <label>Full name</label><input type="text" placeholder="Jane Smith" autocomplete="name" />
+      <label>Email</label><input type="email" placeholder="jane@example.com" autocomplete="email" />
+    </fieldset>
+    <fieldset>
+      <legend>Shipping</legend>
+      <label>Address</label><input type="text" placeholder="123 Main St" autocomplete="street-address" />
+      <div class="row">
+        <div><label>City</label><input type="text" placeholder="Portland" autocomplete="address-level2" /></div>
+        <div><label>ZIP</label><input type="text" placeholder="97201" autocomplete="postal-code" /></div>
+      </div>
+      <label>Country</label>
+      <select autocomplete="country">
+        <option>United States</option>
+        <option>Canada</option>
+        <option>United Kingdom</option>
+      </select>
+    </fieldset>
+    <fieldset>
+      <legend>Payment</legend>
+      <label>Card number</label><input type="text" placeholder="•••• •••• •••• ••••" autocomplete="cc-number" />
+      <div class="row">
+        <div><label>Expiry</label><input type="text" placeholder="MM/YY" autocomplete="cc-exp" /></div>
+        <div><label>CVV</label><input type="text" placeholder="•••" autocomplete="cc-csc" /></div>
+      </div>
+    </fieldset>
+    <button onclick="alert('Demo — no real payment')">Place Order</button>
+    <a class="back" href="/">← Back to demo home</a>
+  </div>
+  <div class="status" id="status">SDK loading…</div>
+  <script type="module" src="/src/sdk-init.ts"></script>
+</body>
+</html>
