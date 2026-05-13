@@ -1,95 +1,52 @@
-# BehaveBio POC — Behavioral Biometrics SDK + Dashboard
+# BehaveBio POC
 
-A proof-of-concept behavioral biometrics platform demonstrating human vs bot differentiation through browser telemetry analysis.
+Behavioral biometrics proof of concept with a browser SDK, event ingestion API,
+heuristic scoring engine, dashboard, and demo site.
+
+The project shows how browser interaction telemetry can be collected with privacy
+filters, scored for bot-like behavior, and reviewed in a dashboard with session
+replay and heatmaps.
+
+## Start Here
+
+- [Startup Guide](docs/STARTUP.md) - install, configure, run, seed, and troubleshoot.
+- [Project Documentation](docs/PROJECT.md) - architecture, packages, data model, and workflows.
+- [API and Data Flow](docs/API.md) - endpoints, payloads, and session lifecycle.
+
+## Services
+
+| Service | Command | URL |
+|---|---|---|
+| API | `pnpm --filter @behave-bio/api dev` | `http://localhost:3001` |
+| Dashboard | `pnpm --filter @behave-bio/dashboard dev` | `http://localhost:3000` |
+| Demo site | `pnpm --filter @behave-bio/demo-site dev` | `http://localhost:5173` |
 
 ## Quick Start
 
 ```bash
-# 1. Install dependencies
 pnpm install
-
-# 2. Generate Prisma client and create database
 pnpm db:push
 
-# 3. Start all services in parallel (3 terminals, or use pnpm dev)
-pnpm --filter @behave-bio/api dev          # API on :3001
-pnpm --filter @behave-bio/dashboard dev    # Dashboard on :3000
-pnpm --filter @behave-bio/demo-site dev    # Demo site on :5173
+pnpm --filter @behave-bio/api dev
+pnpm --filter @behave-bio/dashboard dev
+pnpm --filter @behave-bio/demo-site dev
+```
 
-# 4. (Optional) Seed with realistic data
+Open the demo site, enter a user name in the Session operator panel, interact
+with the pages, or trigger `Sim Suspicious` / `Sim Bot`. The dashboard refreshes
+automatically and also has a manual refresh button.
+
+## Useful Commands
+
+```bash
 pnpm seed
-```
-
-## Architecture
-
-```
-Demo Site (:5173)  →  SDK  →  POST /events  →  API (:3001)  →  SQLite
-                                                     ↓
-                                             Scoring Engine
-                                                     ↓
-                                              Dashboard (:3000)
-```
-
-## Packages
-
-| Package | Purpose |
-|---|---|
-| `packages/sdk` | TypeScript browser SDK — captures telemetry, privacy-filtered |
-| `packages/shared-types` | Shared event/session types across all apps |
-| `packages/scoring-engine` | Pure heuristic scoring — no I/O, fully testable |
-| `apps/api` | Fastify REST API — ingestion + scoring |
-| `apps/dashboard` | Next.js dashboard — sessions, replay, heatmaps |
-| `apps/demo-site` | Vite demo site — login, checkout, scroll pages |
-
-## Bot Simulator
-
-```bash
-# Generate 5 clean-bot sessions (high risk score)
-node scripts/bot-simulator.js --profile=clean-bot --count=5
-
-# Profiles: clean-bot | noisy-bot | hybrid | human-ish
-node scripts/bot-simulator.js --profile=human-ish --count=3
-```
-
-## Risk Scoring
-
-| Score | Classification | Description |
-|---|---|---|
-| 0–30 | Human | Normal behavioral patterns |
-| 31–60 | Suspicious | Some anomalies detected |
-| 61–100 | Bot | Multiple bot indicators present |
-
-**Heuristics:**
-- WebDriver detected (+40)
-- Straight-line mouse movement (+20)
-- Constant keyboard timing (+20)
-- Instant click latency (+15)
-- No hover before click (+10)
-- Unrealistic cursor speed (+20)
-
-## Privacy
-
-The SDK **never** captures:
-- Passwords or form values
-- Key characters (only timing + category)
-- Clipboard contents
-- Any PII
-
-Only timing, coordinates, and metadata are collected.
-
-## Running Tests
-
-```bash
+pnpm build
 pnpm test
-# or per-package:
-pnpm --filter @behave-bio/scoring-engine test
-pnpm --filter @behave-bio/sdk test
+pnpm db:studio
 ```
 
-## Tech Stack
+## Privacy Boundary
 
-- **SDK**: TypeScript, tsup
-- **API**: Fastify, Prisma, SQLite, Zod
-- **Dashboard**: Next.js 14, Tailwind CSS, Recharts
-- **Demo**: Vite + plain HTML
-- **Testing**: Vitest
+The SDK does not capture form values, passwords, clipboard contents, or actual
+key characters. It collects event timing, event types, coordinates, sanitized
+targets, viewport, user id, hostname, and basic client heuristics.
