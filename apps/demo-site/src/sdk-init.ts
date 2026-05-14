@@ -2,7 +2,7 @@ import { BehaviorSDK } from '@behave-bio/sdk';
 import type { BehaviorEvent, EventBatch } from '@behave-bio/shared-types';
 
 const API_KEY = 'demo-key';
-const API_BASE = 'http://localhost:3001';
+const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:3001';
 const ENDPOINT = `${API_BASE}/events`;
 const USER_KEY = 'behave-bio-demo-user';
 const SESSION_KEY = 'behave-bio-demo-session';

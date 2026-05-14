@@ -12,6 +12,7 @@ replay and heatmaps.
 - [Startup Guide](docs/STARTUP.md) - install, configure, run, seed, and troubleshoot.
 - [Project Documentation](docs/PROJECT.md) - architecture, packages, data model, and workflows.
 - [API and Data Flow](docs/API.md) - endpoints, payloads, and session lifecycle.
+- [Deployment Guide](docs/DEPLOYMENT.md) - Netlify, Railway, and Render hosting setup.
 
 ## Services
 

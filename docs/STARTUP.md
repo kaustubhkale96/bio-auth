@@ -22,12 +22,16 @@ Create `.env` at the repo root if it does not already exist:
 DATABASE_URL="file:./dev.db"
 ```
 
+You can also copy the local defaults from `.env.example`.
+
 Optional variables:
 
 ```env
 PORT=3001
 DEMO_API_KEY="demo-key"
 NEXT_PUBLIC_API_URL="http://localhost:3001"
+VITE_API_URL="http://localhost:3001"
+CORS_ORIGINS="http://localhost:3000,http://localhost:5173,http://localhost:3002"
 ```
 
 Defaults are already configured in code, so the minimal `.env` above is enough

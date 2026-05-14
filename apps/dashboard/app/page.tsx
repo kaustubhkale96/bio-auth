@@ -4,7 +4,7 @@ import ScoreDistribution from './components/overview/ScoreDistribution';
 import ActivityTimeline from './components/overview/ActivityTimeline';
 import RefreshControls from './components/RefreshControls';
 import Link from 'next/link';
-import { classificationBg, formatDuration } from '../lib/api';
+import { API_BASE, classificationBg, formatDuration } from '../lib/api';
 import type { SessionSummary } from '@behave-bio/shared-types';
 
 export const revalidate = 0;
@@ -16,7 +16,7 @@ export default async function OverviewPage() {
   } catch {
     return (
       <div className="p-8 text-sm text-text-muted">
-        Could not reach API at <code className="font-mono text-accent">localhost:3001</code>.
+        Could not reach API at <code className="font-mono text-accent">{API_BASE}</code>.
         Start the API first.
       </div>
     );
