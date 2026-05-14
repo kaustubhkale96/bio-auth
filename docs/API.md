@@ -66,6 +66,7 @@ Behavior:
 - validates payload
 - rejects invalid API keys
 - upserts the session
+- updates user id, hostname, and active session state from `sessionMeta`
 - stores all events
 - schedules async scoring
 
@@ -142,6 +143,11 @@ Response:
 { "ended": true }
 ```
 
+Behavior:
+
+- sets `endedAt`
+- triggers scoring when `riskScore` or `classification` is missing
+
 ## Event Types
 
 Supported behavior events:
@@ -170,6 +176,32 @@ Supported behavior events:
 8. Scoring engine calculates features and risk factors.
 9. API persists score, classification, features, and factors.
 10. Dashboard fetches `/sessions` and `/sessions/:id`.
+
+## Scoring Requirements
+
+The API stores all supported event types, but classification requires at least
+three behavioral events:
+
+- `mousemove`
+- `click`
+- `mousedown`
+- `mouseup`
+- `keydown`
+- `keyup`
+- `scroll`
+
+If a session only has lifecycle events such as `focus`, `blur`,
+`visibilitychange`, or `resize`, the dashboard shows:
+
+```json
+{
+  "riskScore": null,
+  "classification": "Unknown"
+}
+```
+
+This means there is not enough behavioral evidence yet, not that the user is
+suspicious.
 
 ## Error Cases
 

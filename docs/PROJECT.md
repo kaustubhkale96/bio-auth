@@ -23,7 +23,7 @@ The POC is designed to demonstrate:
 apps/
   api/          Fastify API for ingestion, sessions, replay, and scoring triggers
   dashboard/    Next.js dashboard for monitoring sessions and replay
-  demo-site/    Vite demo pages and Session operator controls
+  demo-site/    Vite demo pages and Demo login controls
 packages/
   sdk/          Browser SDK for event collection and batching
   scoring-engine/
@@ -42,11 +42,11 @@ scripts/
 ```text
 Demo Site
   |
-  | initializes SDK with apiKey, userId, hostname
+  | login creates/reuses one user-linked session
   v
 Browser SDK
   |
-  | POST /events
+  | POST /events with userId, hostname, sessionId
   v
 API
   |
@@ -98,6 +98,7 @@ BehaviorSDK.init({
   endpoint: 'http://localhost:3001/events',
   userId: 'alice',
   hostname: window.location.hostname,
+  sessionId: 'existing-session-id',
   batchSize: 30,
   flushInterval: 4000,
   debug: true,
@@ -118,16 +119,18 @@ The demo site contains static pages for interaction patterns:
 - `checkout.html`
 - `scroll.html`
 
-`src/sdk-init.ts` injects a Session operator panel into every page. The panel:
+`src/sdk-init.ts` injects a Demo login panel into every page. The panel:
 
-- stores the entered user name in `localStorage`
-- restarts the SDK when the user changes
+- stores the entered user id and session id in `localStorage`
+- initializes the SDK only after login
+- keeps one user id linked to one session until `Close session`
 - shows the active SDK session id
 - shows the hostname
 - triggers Suspicious and Bot simulations
+- flushes the SDK and calls `POST /sessions/:id/end` when closing the session
 
-Simulated sessions are posted directly to the API with the same user id and
-hostname as the active demo user.
+Simulated activity is posted directly to the API with the same user id, session
+id, and hostname as the active demo user.
 
 ## API
 
@@ -143,7 +146,8 @@ Main routes:
 - `POST /sessions/:id/end`
 
 The API validates event batches with Zod, stores sessions/events with Prisma,
-and schedules scoring asynchronously after ingestion.
+and schedules scoring asynchronously after ingestion. Closing a session also
+forces scoring when the session does not already have a score/classification.
 
 ## Dashboard
 
@@ -193,6 +197,11 @@ Classification bands:
 | 31-60 | Suspicious |
 | 61-100 | Bot |
 
+Scoring requires at least three behavioral events: mousemove, click, mousedown,
+mouseup, keydown, keyup, or scroll. Sessions with fewer behavioral events still
+store features, but their `riskScore` is `null` and `classification` is
+`Unknown`.
+
 ## Data Model
 
 Main Prisma models:
@@ -219,7 +228,7 @@ Main Prisma models:
 
 User id and hostname flow through:
 
-1. Demo Session operator panel.
+1. Demo login panel.
 2. SDK `BehaviorSDK.init()`.
 3. SDK `sessionMeta`.
 4. API `POST /events`.
@@ -227,6 +236,11 @@ User id and hostname flow through:
 6. Dashboard session tables and detail pages.
 
 Older sessions may have `null` values for these fields.
+
+The demo stores the active user id and session id in browser `localStorage`.
+Reloading the page keeps the same user/session active. Clicking `Close session`
+flushes pending SDK events, ends the session in the API, and clears the local
+browser session state.
 
 ## Development Notes
 

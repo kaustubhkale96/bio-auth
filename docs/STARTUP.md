@@ -64,10 +64,11 @@ Open:
 ## Normal Demo Flow
 
 1. Open `http://localhost:5173`.
-2. Use the Session operator panel in the bottom-left corner.
-3. Enter a user name and click `Link`.
+2. Use the Demo login panel in the bottom-left corner.
+3. Enter a user id and click `Login`.
 4. Interact with Login, Checkout, or Scroll pages.
-5. Wait a few seconds for SDK batching and scoring.
+5. Wait a few seconds for SDK batching and scoring, or click `Close session`
+   when you are done with that user session.
 6. Open `http://localhost:3000`.
 7. Use auto-refresh or click `Refresh` to fetch the latest sessions.
 
@@ -86,11 +87,11 @@ The dashboard shows:
 
 From the demo site, use:
 
-- `Sim Suspicious` to post a mixed human/bot-like session.
-- `Sim Bot` to post a high-risk bot-like session.
+- `Sim Suspicious` to post mixed human/bot-like events into the active session.
+- `Sim Bot` to post high-risk bot-like events into the active session.
 
-Both simulations are linked to the currently entered user name and the current
-hostname.
+Both simulations are available only after login and are linked to the active
+user id, active session id, and current hostname.
 
 You can also use the CLI simulator:
 
@@ -184,9 +185,25 @@ pnpm seed
 ### Demo interactions do not appear
 
 - Use `http://localhost:5173`, not a different host, unless CORS is updated.
+- Log in from the Demo login panel before interacting with the page.
 - Wait at least four seconds; the SDK batches events.
+- Click `Close session` to flush and end the active session.
 - Interact enough to generate events, or click a simulation button.
 - Confirm the API is running on `http://localhost:3001`.
+
+### Dashboard shows `Unknown` and no risk score
+
+This is expected when the session has fewer than three behavioral events. Focus,
+blur, visibility, and resize events are stored, but they are not enough to prove
+human or bot behavior. Move the mouse, click, type, scroll, or run a simulation,
+then refresh the dashboard.
+
+### Mouse replay says no movement data
+
+Replay only uses stored `mousemove`, `click`, and `scroll` events. If the replay
+is empty, the session likely only stored lifecycle events. Restart the demo dev
+server after SDK changes, log in again, move the mouse for a few seconds, and
+confirm `POST /events` requests succeed in the browser network panel.
 
 ### Prisma generate fails with EPERM on Windows
 

@@ -32,9 +32,10 @@ pnpm --filter @behave-bio/dashboard dev
 pnpm --filter @behave-bio/demo-site dev
 ```
 
-Open the demo site, enter a user name in the Session operator panel, interact
-with the pages, or trigger `Sim Suspicious` / `Sim Bot`. The dashboard refreshes
-automatically and also has a manual refresh button.
+Open the demo site, enter a user id in the Demo login panel, and click `Login`.
+That user id is linked to one browser session until `Close session` is clicked.
+Interact with the pages, or trigger `Sim Suspicious` / `Sim Bot` after login.
+The dashboard refreshes automatically and also has a manual refresh button.
 
 ## Useful Commands
 
@@ -50,3 +51,9 @@ pnpm db:studio
 The SDK does not capture form values, passwords, clipboard contents, or actual
 key characters. It collects event timing, event types, coordinates, sanitized
 targets, viewport, user id, hostname, and basic client heuristics.
+
+## Scoring Note
+
+Sessions with fewer than three behavioral events are shown as `Unknown` with no
+risk score. This usually means the session only has lifecycle events such as
+focus/blur, not enough mouse, click, keyboard, or scroll data to classify.
