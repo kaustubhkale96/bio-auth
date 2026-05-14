@@ -17,21 +17,16 @@ export class Transport {
       console.warn(`[BehaviorSDK] Sending ${batch.events.length} events`);
     }
 
-    // sendBeacon: fire-and-forget, works on page unload
-    if (navigator.sendBeacon && body.length < 60_000) {
-      const blob = new Blob([body], { type: 'application/json' });
-      const sent = navigator.sendBeacon(this.endpoint, blob);
-      if (sent) return;
-    }
-
-    // fetch fallback with keepalive so it survives page unload
     fetch(this.endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body,
       keepalive: true,
-    }).catch(() => {
-      // silently drop — transport errors must not surface to user
+    }).catch((err) => {
+      if (this.debug) {
+        // eslint-disable-next-line no-console
+        console.warn('[BehaviorSDK] Failed to send event batch', err);
+      }
     });
   }
 }

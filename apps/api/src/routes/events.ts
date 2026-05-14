@@ -46,6 +46,7 @@ const eventsRoute: FastifyPluginAsync = async (fastify) => {
         id: sessionId,
         userId: sessionMeta?.userId,
         hostname: sessionMeta?.hostname,
+        endedAt: null,
         startedAt: sessionMeta?.startedAt
           ? new Date(sessionMeta.startedAt)
           : new Date(),
@@ -53,6 +54,7 @@ const eventsRoute: FastifyPluginAsync = async (fastify) => {
       update: {
         userId: sessionMeta?.userId,
         hostname: sessionMeta?.hostname,
+        endedAt: null,
       },
     });
 

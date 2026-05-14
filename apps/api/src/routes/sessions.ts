@@ -6,6 +6,7 @@ import type {
   FeatureRecord,
   RiskFactorRecord,
 } from '@behave-bio/shared-types';
+import { scoreSessionNow } from '../services/scoring';
 
 const sessionsRoute: FastifyPluginAsync = async (fastify) => {
   // GET /sessions?classification=Bot&page=1&limit=20
@@ -26,7 +27,7 @@ const sessionsRoute: FastifyPluginAsync = async (fastify) => {
     const [sessions, total] = await Promise.all([
       fastify.prisma.session.findMany({
         where,
-        orderBy: { createdAt: 'desc' },
+        orderBy: { updatedAt: 'desc' },
         skip,
         take: limit,
         include: { _count: { select: { events: true } } },
@@ -159,6 +160,10 @@ const sessionsRoute: FastifyPluginAsync = async (fastify) => {
       where: { id },
       data: { endedAt: new Date() },
     });
+
+    if (session.riskScore == null || session.classification == null) {
+      await scoreSessionNow(id, undefined, fastify.prisma);
+    }
 
     return reply.code(200).send({ ended: true });
   });

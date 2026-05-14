@@ -24,8 +24,8 @@ export class SessionManager {
   private userId?: string;
   private hostname?: string;
 
-  constructor(userId?: string, hostname?: string) {
-    this.id = generateId();
+  constructor(userId?: string, hostname?: string, sessionId?: string) {
+    this.id = sessionId ?? generateId();
     this.startedAt = Date.now();
     this.userId = userId;
     this.hostname = hostname;

@@ -19,7 +19,7 @@ function init(rawConfig: SDKConfig): void {
   }
 
   const config = resolveConfig(rawConfig);
-  _session = new SessionManager(config.userId, config.hostname);
+  _session = new SessionManager(config.userId, config.hostname, config.sessionId);
   _transport = new Transport(config.endpoint, config.debug);
 
   function sendBatch(events: BehaviorEvent[]): void {

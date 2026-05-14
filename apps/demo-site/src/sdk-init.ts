@@ -2,30 +2,60 @@ import { BehaviorSDK } from '@behave-bio/sdk';
 import type { BehaviorEvent, EventBatch } from '@behave-bio/shared-types';
 
 const API_KEY = 'demo-key';
-const ENDPOINT = 'http://localhost:3001/events';
+const API_BASE = 'http://localhost:3001';
+const ENDPOINT = `${API_BASE}/events`;
 const USER_KEY = 'behave-bio-demo-user';
+const SESSION_KEY = 'behave-bio-demo-session';
 
 type SimulationProfile = 'suspicious' | 'bot';
 
-function getUserId(): string {
-  return localStorage.getItem(USER_KEY)?.trim() || 'demo-user';
+function getStoredUserId(): string | null {
+  return localStorage.getItem(USER_KEY)?.trim() || null;
 }
 
-function setUserId(userId: string): void {
-  localStorage.setItem(USER_KEY, userId.trim() || 'demo-user');
+function getStoredSessionId(): string | null {
+  return localStorage.getItem(SESSION_KEY)?.trim() || null;
 }
 
-function initSdk(): void {
+function createSessionId(): string {
+  return crypto.randomUUID();
+}
+
+function setLogin(userId: string): string {
+  const normalizedUserId = userId.trim();
+  const sessionId = getStoredSessionId() ?? createSessionId();
+  localStorage.setItem(USER_KEY, normalizedUserId);
+  localStorage.setItem(SESSION_KEY, sessionId);
+  return sessionId;
+}
+
+function clearLogin(): void {
+  localStorage.removeItem(USER_KEY);
+  localStorage.removeItem(SESSION_KEY);
+}
+
+function initSdkIfLoggedIn(): void {
+  const userId = getStoredUserId();
+  const sessionId = getStoredSessionId();
+
   BehaviorSDK.stop();
+  if (!userId || !sessionId) {
+    updatePanel('Login required');
+    return;
+  }
+
   BehaviorSDK.init({
     apiKey: API_KEY,
     endpoint: ENDPOINT,
-    userId: getUserId(),
+    sessionId,
+    userId,
     hostname: window.location.hostname,
     batchSize: 30,
     flushInterval: 4000,
     debug: true,
   });
+  void createSessionRecord();
+  updatePanel('Session active');
 }
 
 function ensureControlPanel(): void {
@@ -34,21 +64,22 @@ function ensureControlPanel(): void {
   const panel = document.createElement('section');
   panel.id = 'behave-user-panel';
   panel.innerHTML = `
-    <div class="bb-panel-title">Session operator</div>
-    <label class="bb-label" for="bb-user-id">User name</label>
-    <form class="bb-user-row" id="bb-user-form">
-      <input id="bb-user-id" autocomplete="username" />
-      <button type="submit">Link</button>
+    <div class="bb-panel-title">Demo login</div>
+    <form class="bb-user-row" id="bb-login-form">
+      <input id="bb-user-id" autocomplete="username" placeholder="Enter user id" />
+      <button type="submit" id="bb-login-button">Login</button>
     </form>
     <div class="bb-meta">
-      <span id="bb-session-id">Session: pending</span>
+      <span id="bb-user-state">User: not logged in</span>
+      <span id="bb-session-id">Session: none</span>
       <span>Host: ${window.location.hostname}</span>
     </div>
-    <div class="bb-actions">
+    <div class="bb-actions" id="bb-actions" hidden>
       <button type="button" id="bb-suspicious">Sim Suspicious</button>
       <button type="button" id="bb-bot">Sim Bot</button>
+      <button type="button" id="bb-close-session">Close session</button>
     </div>
-    <div class="bb-message" id="bb-message">Ready</div>
+    <div class="bb-message" id="bb-message">Login to start capturing this browser session.</div>
   `;
 
   document.body.appendChild(panel);
@@ -59,7 +90,7 @@ function ensureControlPanel(): void {
       left: 16px;
       bottom: 16px;
       z-index: 50;
-      width: min(360px, calc(100vw - 32px));
+      width: min(380px, calc(100vw - 32px));
       padding: 14px;
       border: 1px solid #2a2a2a;
       border-radius: 8px;
@@ -76,12 +107,6 @@ function ensureControlPanel(): void {
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-    }
-    .bb-label {
-      display: block;
-      margin-bottom: 5px;
-      color: #8b8b8b;
-      font-size: 11px;
     }
     .bb-user-row {
       display: grid;
@@ -123,6 +148,18 @@ function ensureControlPanel(): void {
       gap: 8px;
       margin-top: 10px;
     }
+    .bb-actions[hidden] {
+      display: none;
+    }
+    #bb-close-session {
+      grid-column: 1 / -1;
+      border-color: #3f3f46 !important;
+      background: #27272a !important;
+      color: #e5e5e5 !important;
+    }
+    #bb-close-session:hover {
+      background: #3f3f46 !important;
+    }
     .bb-meta {
       display: grid;
       gap: 4px;
@@ -141,37 +178,114 @@ function ensureControlPanel(): void {
   document.head.appendChild(style);
 
   const input = document.getElementById('bb-user-id') as HTMLInputElement;
-  input.value = getUserId();
+  input.value = getStoredUserId() ?? '';
 
-  document.getElementById('bb-user-form')?.addEventListener('submit', (event) => {
+  document.getElementById('bb-login-form')?.addEventListener('submit', (event) => {
     event.preventDefault();
-    setUserId(input.value);
-    initSdk();
-    updateStatus(`Linked to ${getUserId()}`);
+    const userId = input.value.trim();
+    if (!userId) {
+      updatePanel('Enter a user id to start a session');
+      input.focus();
+      return;
+    }
+
+    setLogin(userId);
+    initSdkIfLoggedIn();
   });
 
   document.getElementById('bb-suspicious')?.addEventListener('click', () => runSimulation('suspicious'));
   document.getElementById('bb-bot')?.addEventListener('click', () => runSimulation('bot'));
+  document.getElementById('bb-close-session')?.addEventListener('click', closeCurrentSession);
 }
 
-function updateStatus(message?: string): void {
-  const sessionId = BehaviorSDK.getSessionId();
+function updatePanel(message?: string): void {
+  const userId = getStoredUserId();
+  const sessionId = getStoredSessionId();
+  const loggedIn = Boolean(userId && sessionId);
+
   const status = document.getElementById('status');
   if (status) {
-    status.textContent = `SDK active - ${getUserId()} - ${sessionId?.slice(0, 8) ?? 'pending'}`;
-    status.classList.add('active');
+    status.textContent = loggedIn
+      ? `SDK active - ${userId} - ${sessionId?.slice(0, 8)}`
+      : 'Login required - SDK idle';
+    status.classList.toggle('active', loggedIn);
   }
 
+  const userState = document.getElementById('bb-user-state');
+  if (userState) userState.textContent = `User: ${userId ?? 'not logged in'}`;
+
   const sessionEl = document.getElementById('bb-session-id');
-  if (sessionEl) sessionEl.textContent = `Session: ${sessionId?.slice(0, 12) ?? 'pending'}`;
+  if (sessionEl) sessionEl.textContent = `Session: ${sessionId?.slice(0, 12) ?? 'none'}`;
+
+  const actions = document.getElementById('bb-actions') as HTMLDivElement | null;
+  if (actions) actions.hidden = !loggedIn;
 
   const messageEl = document.getElementById('bb-message');
   if (messageEl && message) messageEl.textContent = message;
 }
 
+async function closeCurrentSession(): Promise<void> {
+  const sessionId = getStoredSessionId();
+  BehaviorSDK.flush();
+  BehaviorSDK.stop();
+
+  if (sessionId) {
+    await fetch(`${API_BASE}/sessions/${sessionId}/end`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}',
+    }).catch(() => undefined);
+  }
+
+  clearLogin();
+  updatePanel('Session closed. Login to start a new session.');
+}
+
+async function createSessionRecord(): Promise<void> {
+  const userId = getStoredUserId();
+  const sessionId = getStoredSessionId();
+  if (!userId || !sessionId) return;
+
+  const now = Date.now();
+  const body: EventBatch = {
+    sessionId,
+    apiKey: API_KEY,
+    events: [
+      {
+        sessionId,
+        type: 'focus',
+        ts: now,
+        targetTag: 'window',
+      },
+    ],
+    sessionMeta: {
+      webdriver: Boolean((navigator as unknown as Record<string, unknown>).webdriver),
+      headlessUA: navigator.userAgent.toLowerCase().includes('headless'),
+      userAgent: navigator.userAgent,
+      userId,
+      hostname: window.location.hostname,
+      viewport: { width: window.innerWidth, height: window.innerHeight },
+      startedAt: now,
+    },
+  };
+
+  const res = await fetch(ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+
+  updatePanel(res.ok ? 'Login session created' : `Login failed: ${res.status}`);
+}
+
 async function runSimulation(profile: SimulationProfile): Promise<void> {
-  const userId = getUserId();
-  const sessionId = crypto.randomUUID();
+  const userId = getStoredUserId();
+  const sessionId = getStoredSessionId();
+  if (!userId || !sessionId) {
+    updatePanel('Login required before running simulations');
+    return;
+  }
+
   const events = profile === 'bot' ? generateBotEvents(sessionId) : generateSuspiciousEvents(sessionId);
   const body: EventBatch = {
     sessionId,
@@ -188,19 +302,14 @@ async function runSimulation(profile: SimulationProfile): Promise<void> {
     },
   };
 
-  updateStatus(`Sending ${profile} simulation...`);
+  updatePanel(`Sending ${profile} simulation...`);
   const res = await fetch(ENDPOINT, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   });
 
-  if (!res.ok) {
-    updateStatus(`Simulation failed: ${res.status}`);
-    return;
-  }
-
-  updateStatus(`${profile} simulation linked to ${userId}`);
+  updatePanel(res.ok ? `${profile} simulation added to active session` : `Simulation failed: ${res.status}`);
 }
 
 function generateBotEvents(sessionId: string): BehaviorEvent[] {
@@ -268,5 +377,5 @@ function generateSuspiciousEvents(sessionId: string): BehaviorEvent[] {
 }
 
 ensureControlPanel();
-initSdk();
-updateStatus();
+initSdkIfLoggedIn();
+updatePanel();

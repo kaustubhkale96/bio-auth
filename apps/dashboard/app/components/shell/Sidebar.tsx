@@ -29,9 +29,9 @@ export default function Sidebar() {
         ))}
       </nav>
 
-      <div className="px-5 mt-auto">
+      {/* <div className="px-5 mt-auto">
         <p className="text-text-muted text-xs">POC — not production</p>
-      </div>
+      </div> */}
     </aside>
   );
 }

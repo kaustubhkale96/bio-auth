@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
+import { useCallback, useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 
 interface Props {
@@ -11,21 +11,29 @@ export default function RefreshControls({ intervalMs = 5000 }: Props) {
   const router = useRouter();
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [isPending, startTransition] = useTransition();
-  const [lastRefresh, setLastRefresh] = useState(() => new Date());
+  const [lastRefreshLabel, setLastRefreshLabel] = useState('Not refreshed yet');
 
-  function refreshNow() {
+  const updateLastRefreshLabel = useCallback(() => {
+    setLastRefreshLabel(new Date().toLocaleTimeString());
+  }, []);
+
+  const refreshNow = useCallback(() => {
     startTransition(() => {
       router.refresh();
-      setLastRefresh(new Date());
+      updateLastRefreshLabel();
     });
-  }
+  }, [router, updateLastRefreshLabel]);
+
+  useEffect(() => {
+    updateLastRefreshLabel();
+  }, [updateLastRefreshLabel]);
 
   useEffect(() => {
     if (!autoRefresh) return undefined;
 
     const timer = window.setInterval(refreshNow, intervalMs);
     return () => window.clearInterval(timer);
-  }, [autoRefresh, intervalMs]);
+  }, [autoRefresh, intervalMs, refreshNow]);
 
   return (
     <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -49,7 +57,7 @@ export default function RefreshControls({ intervalMs = 5000 }: Props) {
         {isPending ? 'Refreshing' : 'Refresh'}
       </button>
       <span className="font-mono text-text-muted">
-        {lastRefresh.toLocaleTimeString()}
+        {lastRefreshLabel}
       </span>
     </div>
   );
